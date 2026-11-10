@@ -16,5 +16,25 @@ services:
       retries: 10
       start_period: 10s
 
+  temporal:
+    image: temporalio/auto-setup:1.29.1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_SEEDS: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PWD: postgres
+    ports:
+      - "127.0.0.1:7233:7233"
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "namespace", "describe", "--address", "temporal:7233", "--namespace", "default", "--command-timeout", "5s"]
+      interval: 10s
+      timeout: 8s
+      retries: 30
+      start_period: 30s
+
 volumes:
   postgres-data:
