@@ -1,3 +1,5 @@
 packages:
   - "apps/*"
   - "packages/*"
+allowBuilds:
+  '@ariga/atlas': true
