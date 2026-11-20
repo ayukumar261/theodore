@@ -1,6 +1,9 @@
 -- Chat
 CREATE TABLE chat (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
+  title text NOT NULL DEFAULT 'New conversation',
+  description text NOT NULL DEFAULT '',
+  inactive_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );

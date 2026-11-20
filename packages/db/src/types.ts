@@ -35,7 +35,10 @@ export type TurnStatus = "cancelled" | "completed" | "failed" | "in-progress";
 
 export interface Chat {
   createdAt: Generated<Timestamp>;
+  description: Generated<string>;
   id: Generated<string>;
+  inactiveAt: Timestamp | null;
+  title: Generated<string>;
   updatedAt: Generated<Timestamp>;
 }
 
