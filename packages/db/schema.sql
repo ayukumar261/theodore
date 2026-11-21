@@ -8,7 +8,7 @@ CREATE TABLE chat (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TYPE turn_status AS ENUM ('in-progress', 'completed', 'failed', 'cancelled');
+CREATE TYPE turn_status AS ENUM ('in-progress', 'completed', 'failed');
 
 -- Turn
 CREATE TABLE turn (
@@ -36,13 +36,6 @@ CREATE TABLE message (
 
 CREATE TYPE part_type AS ENUM ('text', 'file', 'tool');
 
-CREATE TYPE tool_state AS ENUM (
-  'input-streaming',
-  'input-available',
-  'output-available',
-  'output-error'
-);
-
 -- Part
 CREATE TABLE part (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -58,7 +51,6 @@ CREATE TABLE part (
 
   tool_name text,
   tool_call_id text,
-  state tool_state,
   input jsonb,
   output jsonb,
   error_text text,
@@ -78,10 +70,12 @@ CREATE TABLE part (
   ),
   CONSTRAINT part_tool_check CHECK (
     CASE
+      -- A tool part holds its call and exactly one of a result or an error
       WHEN type = 'tool' THEN
-        tool_name IS NOT NULL AND tool_call_id IS NOT NULL AND state IS NOT NULL
+        tool_name IS NOT NULL AND tool_call_id IS NOT NULL
+        AND (output IS NULL) <> (error_text IS NULL)
       ELSE
-        tool_name IS NULL AND tool_call_id IS NULL AND state IS NULL
+        tool_name IS NULL AND tool_call_id IS NULL
         AND input IS NULL AND output IS NULL AND error_text IS NULL
     END
   )

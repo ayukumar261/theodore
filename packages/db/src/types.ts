@@ -28,10 +28,7 @@ export type PartType = "file" | "text" | "tool";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
-export type ToolState =
-  "input-available" | "input-streaming" | "output-available" | "output-error";
-
-export type TurnStatus = "cancelled" | "completed" | "failed" | "in-progress";
+export type TurnStatus = "completed" | "failed" | "in-progress";
 
 export interface Chat {
   createdAt: Generated<Timestamp>;
@@ -61,7 +58,6 @@ export interface Part {
   messageId: string;
   output: Json | null;
   position: number;
-  state: ToolState | null;
   text: string | null;
   toolCallId: string | null;
   toolName: string | null;

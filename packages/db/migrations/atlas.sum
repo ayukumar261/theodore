@@ -1,4 +1,5 @@
-h1:KCI2O/zZs2MZBnupwmJHrMiINVWtJyhPEfebnwRFNcU=
+h1:gyeepw3OkigiqYgTsBapuvA38yNO2iW5NT+vPZ94bnM=
 20261111160155_init.sql h1:2j7HTK+cAFIOYmDJQqd1mLJw4DpLdldMTRmxZfWx6yg=
 20261120030011_conversation_lifecycle.sql h1:6CdYPaDVwBpzFoIExfPUtZFhK+aHyHza/evfDGZLTig=
 20261120060625_chat_description.sql h1:oNUJ3J/DOeWAtD4tZJ4QC56JjnLvg5gyBo69E40q+Do=
+20261120163900_remove_unused_states.sql h1:szP1PoHs9/Cqy2TRtk4oQ4YH5hUBywqw4ZgL0Gp11UY=
