@@ -1,8 +1,10 @@
+// ESLint
 import babelParser from "@babel/eslint-parser";
 import js from "@eslint/js";
 import eslintConfigPrettier from "eslint-config-prettier";
-import turboPlugin from "eslint-plugin-turbo";
 import onlyWarn from "eslint-plugin-only-warn";
+import turboPlugin from "eslint-plugin-turbo";
+import importGroups from "./rules/import-groups.js";
 
 /**
  * A shared ESLint configuration for the repository.
@@ -24,9 +26,17 @@ export const config = [
     },
     plugins: {
       turbo: turboPlugin,
+      repo: { rules: { "import-groups": importGroups } },
     },
     rules: {
       "turbo/no-undeclared-env-vars": "warn",
+      // Labeled import groups; see rules/import-groups.js
+      "repo/import-groups": "warn",
+      // Sorted names inside each import's braces
+      "sort-imports": [
+        "warn",
+        { ignoreCase: true, ignoreDeclarationSort: true },
+      ],
     },
   },
   {

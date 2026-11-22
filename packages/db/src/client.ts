@@ -1,6 +1,6 @@
+// Database
 import { CamelCasePlugin, Kysely, PostgresDialect } from "kysely";
 import { Pool, type PoolConfig } from "pg";
-
 import type { DB } from "./types.js";
 
 export type Database = Kysely<DB>;

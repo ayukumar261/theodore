@@ -1,7 +1,8 @@
-import { globalIgnores } from "eslint/config";
-import pluginReactHooks from "eslint-plugin-react-hooks";
-import globals from "globals";
+// ESLint
 import pluginNext from "@next/eslint-plugin-next";
+import pluginReactHooks from "eslint-plugin-react-hooks";
+import { globalIgnores } from "eslint/config";
+import globals from "globals";
 import { config as baseConfig } from "./base.js";
 
 /**
