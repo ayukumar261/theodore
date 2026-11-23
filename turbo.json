@@ -13,6 +13,11 @@
     "check-types": {
       "dependsOn": ["^check-types"]
     },
+    "test": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["DATABASE_URL", "TEMPORAL_ADDRESS"],
+      "cache": false
+    },
     "dev": {
       "cache": false,
       "persistent": true
