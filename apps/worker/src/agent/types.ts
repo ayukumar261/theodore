@@ -4,6 +4,7 @@ export const SUBMIT_TURN = "submitTurn";
 export const MANAGE_WAKE_UP = "manageWakeUp";
 export const CONVERSATION_QUERY = "conversationState";
 export const INACTIVITY_MS = 30 * 24 * 60 * 60 * 1000;
+export const MAX_TOOL_CALLS = 50;
 
 export interface IncomingMessage {
   id: string;

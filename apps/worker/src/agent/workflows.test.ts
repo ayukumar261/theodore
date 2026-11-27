@@ -27,6 +27,7 @@ import {
   type ConversationState,
   INACTIVITY_MS,
   MANAGE_WAKE_UP,
+  MAX_TOOL_CALLS,
   type Message,
   SUBMIT_TURN,
 } from "./types";
@@ -313,6 +314,90 @@ test(
         (message) => message.role === "user" && message.content === "fail",
       ),
     );
+  },
+);
+
+test(
+  "a turn fails instead of running more than MAX_TOOL_CALLS tools",
+  { timeout: 90_000 },
+  async (t) => {
+    const db = createDatabaseClient();
+    const temporalAddress = process.env.TEMPORAL_ADDRESS ?? "127.0.0.1:7233";
+    const connection = await Connection.connect({ address: temporalAddress });
+    const native = await NativeConnection.connect({ address: temporalAddress });
+    const client = new Client({ connection });
+    const chatId = randomUUID();
+    const turnId = randomUUID();
+    const workflowId = `test:${chatId}`;
+    let modelCalls = 0;
+    let toolExecutions = 0;
+    t.after(async () => {
+      await client.workflow
+        .getHandle(workflowId)
+        .terminate("Integration test cleanup")
+        .catch(() => {});
+      await db.deleteFrom("chat").where("id", "=", chatId).execute();
+      await db.destroy();
+      await native.close();
+      await connection.close();
+    });
+
+    // The model asks for one more tool every time, so only the budget stops it
+    const worker = await Worker.create({
+      connection: native,
+      taskQueue: workflowId,
+      workflowsPath: require.resolve("./workflows"),
+      activities: {
+        beginTurn: createBeginTurn(db),
+        loadHistory: createLoadHistory(db),
+        updateTurn: createUpdateTurn(db),
+        failTurn: createFailTurn(db),
+        async runTool() {
+          toolExecutions++;
+          return { content: '{"ok":true}', isError: false };
+        },
+        async generate(): Promise<AssistantMessage> {
+          modelCalls++;
+          return {
+            role: "assistant",
+            content: null,
+            tool_calls: [
+              {
+                id: `time-${modelCalls}`,
+                type: "function",
+                function: { name: "get_time", arguments: '{"timezone":"UTC"}' },
+              },
+            ],
+          };
+        },
+      },
+    });
+    await worker.runUntil(async () => {
+      await client.workflow.executeUpdateWithStart(SUBMIT_TURN, {
+        updateId: turnId,
+        args: [{ id: turnId, text: "loop" }],
+        startWorkflowOperation: new WithStartWorkflowOperation("conversation", {
+          workflowId,
+          taskQueue: workflowId,
+          args: [chatId],
+          workflowIdConflictPolicy: "USE_EXISTING",
+        }),
+      });
+      await waitFor(
+        async () =>
+          (
+            await db
+              .selectFrom("turn")
+              .select("status")
+              .where("id", "=", turnId)
+              .executeTakeFirst()
+          )?.status === "failed",
+      );
+    });
+
+    // Every tool in the budget ran; the reply that went over it did not
+    assert.equal(toolExecutions, MAX_TOOL_CALLS);
+    assert.equal(modelCalls, MAX_TOOL_CALLS + 1);
   },
 );
 

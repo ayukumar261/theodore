@@ -6,7 +6,11 @@ import OpenAI from "openai";
 import type { ChatCompletionTool } from "openai/resources/chat/completions";
 
 // Agent
-import type { AssistantMessage, Message } from "../../agent/types";
+import {
+  type AssistantMessage,
+  MAX_TOOL_CALLS,
+  type Message,
+} from "../../agent/types";
 
 // Tools
 import { getTimeDefinition } from "../../tools/get-time/get-time";
@@ -23,8 +27,8 @@ const webSearchDefinition = {
  * createGenerate builds the generate activity, which asks the model for a reply.
  *
  * The model sees the chat so far, the tools it may call, and web search. A
- * usable reply finishes normally, has text or tool calls, and calls at most 8
- * tools. OpenRouter runs web searches itself with Parallel's Fast mode.
+ * usable reply finishes normally, has text or tool calls, and calls at most
+ * MAX_TOOL_CALLS (50) tools. OpenRouter runs web searches itself with Parallel's Fast mode.
  *
  * @param client - The OpenRouter client.
  * @param model - The OpenRouter model ID, such as openai/gpt-6.2-sol.
@@ -56,7 +60,7 @@ export function createGenerate(client: OpenAI, model: string) {
         !message ||
         !["stop", "tool_calls"].includes(choice.finish_reason) ||
         (!message.content?.trim() && !message.tool_calls?.length) ||
-        (message.tool_calls?.length ?? 0) > 8 ||
+        (message.tool_calls?.length ?? 0) > MAX_TOOL_CALLS ||
         message.tool_calls?.some((call) => call.type !== "function")
       ) {
         throw ApplicationFailure.nonRetryable(

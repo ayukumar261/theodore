@@ -19,6 +19,7 @@ import {
   type ConversationState,
   INACTIVITY_MS,
   MANAGE_WAKE_UP,
+  MAX_TOOL_CALLS,
   type Message,
   type ScheduledWakeUp,
   SUBMIT_TURN,
@@ -266,7 +267,7 @@ export async function conversation(
 }
 
 /**
- * runTurn answers one input, using at most 8 model calls.
+ * runTurn answers one input, using at most MAX_TOOL_CALLS (50) tool calls.
  *
  * The steps are:
  * 1. Save the turn and its input with beginTurn, unless it already finished.
@@ -274,6 +275,10 @@ export async function conversation(
  * 3. Ask the model for a reply, and text any reply text right away.
  * 4. Run the reply's tool calls, then save the reply with their results.
  * 5. Repeat until a reply has no tool calls; saving it completes the turn.
+ *
+ * Every reply but the last runs at least one tool, so the tool budget also
+ * limits the model calls. A reply that would go over the budget fails the
+ * turn before its text is sent or its tools run.
  *
  * An error marks the turn failed instead of failing the workflow. This
  * function is not exported because Temporal registers every export of this
@@ -317,15 +322,22 @@ async function runTurn(
         content: `Scheduled or manual agent wake-up: ${input.instruction}`,
       });
     }
-    for (let step = 0; step < 8; step++) {
+    let toolCalls = 0;
+    for (let step = 1; ; step++) {
       const response = await generate(messages);
+      const calls = response.tool_calls ?? [];
+
+      // Stop a turn before it runs more than MAX_TOOL_CALLS tools
+      toolCalls += calls.length;
+      if (toolCalls > MAX_TOOL_CALLS)
+        throw new Error(`Agent exceeded ${MAX_TOOL_CALLS} tool calls`);
+
       // Text the reply right away, even before its tools run ("Let me check.")
       if (linqChatId && response.content?.trim())
         await sendText(linqChatId, response.content);
 
       // Run each tool call. schedule_wake_up changes this workflow's wake-ups,
       // so it runs here; every other tool runs in the runTool activity
-      const calls = response.tool_calls ?? [];
       const results: ToolResult[] = [];
       const toolMessages: Message[] = [];
       for (const call of calls) {
@@ -343,13 +355,12 @@ async function runTurn(
 
       // Save the reply with its tool results; a reply without tools completes
       // the turn
-      await updateTurn(input.id, step + 1, response, results);
+      await updateTurn(input.id, step, response, results);
       messages.push(response, ...toolMessages);
       if (!calls.length) {
         log.info("Turn completed", { chatId, turnId: input.id });
         break;
       }
-      if (step === 7) throw new Error("Agent exceeded 8 model calls");
     }
   } catch (error) {
     // Record the failure instead of failing the workflow
