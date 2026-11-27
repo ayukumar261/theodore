@@ -136,11 +136,8 @@ export async function conversation(
     lastActivityAt: Date.now(),
   },
 ): Promise<void> {
-  // Refuse new work once the chat starts closing
   let closing = false;
-  // Count handler changes so the sleep below wakes up for them
   let revision = 0;
-  // Count the inputs handled in this run
   let processed = 0;
 
   /**
