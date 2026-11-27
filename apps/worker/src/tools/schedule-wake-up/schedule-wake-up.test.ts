@@ -59,6 +59,44 @@ test("forwards a create command and its stable default ID, then returns the sche
   assert.deepEqual(JSON.parse(result.content), { schedules });
 });
 
+test("treats blank and null fields as omitted, so the default ID still applies", async (t) => {
+  const defaultId = "turn-1:schedule-1";
+  const manageWakeUp = t.mock.fn(async (): Promise<ScheduledWakeUp[]> => []);
+
+  // A dated reminder that also sends the fields it does not use
+  const result = await scheduleWakeUp(
+    {
+      id: "schedule-1",
+      type: "function",
+      function: {
+        name: "schedule_wake_up",
+        arguments: JSON.stringify({
+          action: "create",
+          id: "",
+          instruction: "Remind the user to download songs from Freegal.",
+          at: "2026-11-30T09:00:00-08:00",
+          cron: "",
+          timezone: " ",
+          paused: null,
+        }),
+      },
+    },
+    manageWakeUp,
+    defaultId,
+  );
+
+  // Only the filled-in fields reach the workflow, under the default ID
+  assert.equal(result.isError, false);
+  assert.deepEqual(manageWakeUp.mock.calls[0]!.arguments, [
+    {
+      id: defaultId,
+      action: "create",
+      instruction: "Remind the user to download songs from Freegal.",
+      at: "2026-11-30T09:00:00-08:00",
+    },
+  ]);
+});
+
 test("preserves explicit schedule IDs and forwards all management actions", async (t) => {
   const commands: WakeUpCommand[] = [
     {

@@ -66,11 +66,17 @@ export async function scheduleWakeUp(
     if (call.function.name !== "schedule_wake_up")
       throw new Error("Unknown tool");
 
+    // Some models send every field, so blank or null ones count as omitted
+    const args = JSON.parse(call.function.arguments) as object | null;
+    const given = Object.entries(args ?? {}).filter(
+      ([, value]) =>
+        value !== null && !(typeof value === "string" && !value.trim()),
+    );
+
     // Use the default ID unless the model names one
-    const args: unknown = JSON.parse(call.function.arguments);
     const schedules = await manageWakeUp({
       id: defaultId,
-      ...(args as object),
+      ...Object.fromEntries(given),
     });
     return { content: JSON.stringify({ schedules }), isError: false };
   } catch (error) {
