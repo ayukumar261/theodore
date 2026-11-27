@@ -48,7 +48,7 @@ import { createUpdateTurn } from "./activities/update-turn/update-turn";
  */
 async function main(): Promise<void> {
   // Read the settings and prepare the clients
-  const model = process.env.OPENROUTER_MODEL || "openai/gpt-5.6-luna";
+  const model = process.env.OPENROUTER_MODEL || "openai/gpt-6.2-sol";
   const client = createOpenRouterClient();
   const linq = createLinqClient();
   const { client: temporal, connection: clientConnection } =
