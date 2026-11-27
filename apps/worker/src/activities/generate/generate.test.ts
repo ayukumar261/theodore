@@ -44,7 +44,10 @@ test("OpenRouter receives the model, history, tools, and web search", async () =
           "openrouter:web_search",
         ],
       );
-      assert.equal(body.tools[3].parameters.engine, "exa");
+      assert.deepEqual(body.tools[3].parameters, {
+        engine: "parallel",
+        mode: "fast",
+      });
       return Response.json({
         choices: [
           {

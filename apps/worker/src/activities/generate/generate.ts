@@ -16,7 +16,7 @@ import { updateChatDefinition } from "../../tools/update-chat/update-chat";
 // Constants
 const webSearchDefinition = {
   type: "openrouter:web_search",
-  parameters: { engine: "exa" },
+  parameters: { engine: "parallel", mode: "fast" },
 } as unknown as ChatCompletionTool;
 
 /**
@@ -24,11 +24,10 @@ const webSearchDefinition = {
  *
  * The model sees the chat so far, the tools it may call, and web search. A
  * usable reply finishes normally, has text or tool calls, and calls at most 8
- * tools. OpenRouter runs web searches itself with Exa, because OpenAI's own
- * search adds Markdown links that iMessage cannot show.
+ * tools. OpenRouter runs web searches itself with Parallel's Fast mode.
  *
  * @param client - The OpenRouter client.
- * @param model - The OpenRouter model ID, such as openai/gpt-5.6-luna.
+ * @param model - The OpenRouter model ID, such as openai/gpt-6.2-sol.
  * @returns generate(messages), which resolves to the assistant's reply.
  * @throws ApplicationFailure when the reply is unusable or OpenRouter rejects
  *   the request. Client errors other than 408, 409, and 429 are not retried.
