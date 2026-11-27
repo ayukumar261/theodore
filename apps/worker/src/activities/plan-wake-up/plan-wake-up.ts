@@ -51,8 +51,15 @@ export async function planWakeUp(
     if (parsed.action !== "create") return parsed;
 
     // Require one date or one cron expression, and a known timezone
-    if (Boolean(parsed.at) === Boolean(parsed.cron)) {
-      throw new Error("Provide exactly one of at or cron");
+    if (parsed.at && parsed.cron) {
+      throw new Error(
+        "Use at for a one-time wake-up or cron for a recurring one, not both. To repeat for a limited time, create one wake-up per date with at.",
+      );
+    }
+    if (!parsed.at && !parsed.cron) {
+      throw new Error(
+        "Provide at for a one-time wake-up or cron for a recurring one.",
+      );
     }
     new Intl.DateTimeFormat("en-US", { timeZone: parsed.timezone });
 

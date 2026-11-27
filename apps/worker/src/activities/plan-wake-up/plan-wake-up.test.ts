@@ -63,7 +63,7 @@ test("recurring wake-ups respect calendar timezones across daylight saving chang
       );
   }
 
-  // A bad cron, both at and cron, or a missing ID is rejected
+  // A bad cron, both at and cron, neither, or a missing ID is rejected
   await assert.rejects(
     planWakeUp(
       {
@@ -86,6 +86,11 @@ test("recurring wake-ups respect calendar timezones across daylight saving chang
       },
       NOW,
     ),
+    /not both. To repeat for a limited time, create one wake-up per date/,
+  );
+  await assert.rejects(
+    planWakeUp({ action: "create", id: "bad", instruction: "Check in" }, NOW),
+    /Provide at for a one-time wake-up or cron for a recurring one/,
   );
   await assert.rejects(planWakeUp({ action: "delete" }, NOW));
   await assert.rejects(
